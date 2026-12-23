@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>plnk.catch — Caught from the Current, Stitched by Hand</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              deep: '#0A1F26',
+              slate: '#12313B',
+              elevated: '#163D49',
+            },
+            bio: {
+              teal: '#2DD4BF',
+              cyan: '#67E8F9',
+              foam: '#E6F4F1',
+              muted: '#94B8B5',
+            },
+            star: {
+              amber: '#FBBF24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      overflow-x: hidden;
+      background-color: #0A1F26;
+      color: #E6F4F1;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ocean-bg {
+      background-color: #0A1F26;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% 10%, rgba(45, 212, 191, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 20%, rgba(103, 232, 249, 0.10), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 50% 95%, rgba(20, 184, 166, 0.12), transparent 60%),
+        radial-gradient(circle at 2px 2px, rgba(45, 212, 191, 0.06) 1px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px;
+    }
+
+    .ocean-card {
+      background-color: rgba(18, 49, 59, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.2);
+      box-shadow: 0 10px 30px -10px rgba(4, 14, 18, 0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .mobile-scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-scroll-x::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes planktonBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    @keyframes planktonDrift {
+      0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+      50% { transform: translate(6px, -12px) rotate(2deg); }
+    }
+    @keyframes bioPulse {
+      0%, 100% { opacity: 0.18; transform: scale(1); }
+      50% { opacity: 0.34; transform: scale(1.06); }
+    }
+    @keyframes bioMote {
+      0%, 100% { transform: translateY(0px); opacity: 0.25; }
+      50% { transform: translateY(-16px); opacity: 0.7; }
+    }
+    @keyframes bioBubble {
+      0% { transform: translateY(0px) scale(0.9); opacity: 0.15; }
+      50% { opacity: 0.45; }
+      100% { transform: translateY(-38px) scale(1.1); opacity: 0; }
+    }
+    @keyframes sporeBurst {
+      0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0.95; }
+      100% { transform: translate3d(var(--tx, 0px), var(--ty, -44px), 0) scale(1.25); opacity: 0; }
+    }
+
+    .plankton-bob { animation: planktonBob 7s ease-in-out infinite; }
+    .plankton-drift { animation: planktonDrift 10s ease-in-out infinite; }
+    .bio-pulse { animation: bioPulse 6s ease-in-out infinite; }
+    .bio-mote { animation: bioMote 8s ease-in-out infinite; }
+    .bio-bubble { animation: bioBubble 9s ease-in-out infinite; }
+    .spore-particle {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 60;
+      animation: sporeBurst 0.9s ease-out forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .plankton-bob, .plankton-drift, .bio-pulse, .bio-mote, .bio-bubble {
+        animation: none !important;
+      }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="ocean-bg min-h-screen flex flex-col relative">
+
+  <!-- Decorative Non-Interactive Plankton Biome Layer -->
+  <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none">
+    <svg class="absolute top-14 right-3 sm:right-12 w-20 h-24 sm:w-28 sm:h-32 text-cyan-300/15 plankton-drift" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <path d="M16 42 C16 18, 64 18, 64 42 C54 38, 46 44, 40 40 C34 44, 26 38, 16 42 Z" fill="currentColor" fill-opacity="0.18"/>
+      <path d="M26 42 C24 58, 30 70, 25 84"/>
+      <path d="M35 41 C37 60, 32 74, 36 90"/>
+      <path d="M45 41 C43 58, 48 72, 44 88"/>
+      <path d="M54 42 C57 56, 51 68, 56 82"/>
+    </svg>
+
+    <svg class="hidden sm:block absolute top-[46%] left-3 lg:left-8 w-16 h-16 text-teal-300/15 plankton-bob" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <ellipse cx="32" cy="34" rx="7" ry="13" fill="currentColor" fill-opacity="0.18"/>
+      <path d="M32 21 C24 12, 16 12, 10 16"/>
+      <path d="M32 21 C40 12, 48 12, 54 16"/>
+      <path d="M29 46 L25 56"/>
+      <path d="M35 46 L39 56"/>
+      <circle cx="32" cy="27" r="1.5" fill="currentColor"/>
+    </svg>
+
+    <svg class="absolute top-6 left-3 sm:left-10 w-10 h-10 sm:w-12 sm:h-12 text-teal-300/20 bio-pulse" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="32" cy="32" r="18" stroke-dasharray="2 3" opacity="0.7"/>
+      <polygon points="32,12 38,26 52,32 38,38 32,52 26,38 12,32 26,26" fill="currentColor" fill-opacity="0.16"/>
+      <circle cx="32" cy="32" r="4" fill="currentColor" fill-opacity="0.45"/>
+    </svg>
+
+    <svg class="hidden sm:block absolute top-[24%] left-[5%] w-10 h-10 text-cyan-300/15 plankton-bob" style="animation-delay: -3s;" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <circle cx="32" cy="32" r="14" stroke-dasharray="3 4"/>
+      <circle cx="32" cy="32" r="5" fill="currentColor" fill-opacity="0.22"/>
+      <line x1="32" y1="6" x2="32" y2="16"/>
+      <line x1="32" y1="48" x2="32" y2="58"/>
+      <line x1="6" y1="32" x2="16" y2="32"/>
+      <line x1="48" y1="32" x2="58" y2="32"/>
+    </svg>
+
+    <svg class="hidden md:block absolute bottom-32 right-8 w-12 h-12 text-teal-300/15 plankton-bob" style="animation-delay: -5s;" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+      <polygon points="32,8 39,25 56,32 39,39 32,56 25,39 8,32 25,25" fill="currentColor" fill-opacity="0.16"/>
+      <circle cx="32" cy="32" r="5" opacity="0.8"/>
+    </svg>
+
+    <svg class="absolute -bottom-2 left-1 sm:left-8 w-24 h-28 sm:w-32 sm:h-36 text-teal-400/12 plankton-drift" style="animation-delay: -2s;" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M26 140 C22 108, 34 86, 24 54 C18 36, 24 22, 30 10"/>
+      <path d="M26 110 C12 104, 10 92, 18 86" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M28 84 C42 76, 44 64, 34 58" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M24 54 C10 48, 12 36, 20 32" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M58 140 C64 114, 52 92, 62 66 C68 50, 62 36, 56 26"/>
+    </svg>
+    <svg class="absolute -bottom-2 right-1 sm:right-10 w-24 h-28 sm:w-32 sm:h-36 text-cyan-400/12 plankton-drift" style="animation-delay: -5s; transform: scaleX(-1);" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M28 140 C24 108, 38 82, 26 52 C20 36, 26 20, 32 10"/>
+      <path d="M28 108 C14 102, 12 90, 20 84" fill="currentColor" fill-opacity="0.1"/>
+      <path d="M30 82 C44 74, 46 62, 36 56" fill="currentColor" fill-opacity="0.1"/>
+    </svg>
+
+    <span class="bio-mote absolute top-[18%] left-[12%] w-1.5 h-1.5 rounded-full bg-teal-300/40" style="animation-delay: 0s;"></span>
+    <span class="bio-mote absolute top-[34%] right-[16%] w-2 h-2 rounded-full bg-cyan-300/30" style="animation-delay: -1.8s;"></span>
+    <span class="bio-mote absolute top-[62%] left-[22%] w-1.5 h-1.5 rounded-full bg-teal-200/35" style="animation-delay: -3.2s;"></span>
+    <span class="bio-mote absolute bottom-[24%] right-[24%] w-1.5 h-1.5 rounded-full bg-cyan-200/35" style="animation-delay: -4.5s;"></span>
+    <span class="bio-mote absolute bottom-[14%] left-[44%] w-1 h-1 rounded-full bg-teal-300/45" style="animation-delay: -2.4s;"></span>
+
+    <span class="bio-bubble absolute bottom-[18%] left-[8%] w-2.5 h-2.5 rounded-full border border-teal-300/30 bg-teal-300/5" style="animation-delay: -1s;"></span>
+    <span class="bio-bubble absolute bottom-[38%] right-[9%] w-3 h-3 rounded-full border border-cyan-300/25 bg-cyan-300/5" style="animation-delay: -4s;"></span>
+    <span class="bio-bubble absolute top-[52%] left-[3%] w-2 h-2 rounded-full border border-teal-200/25 bg-teal-200/5" style="animation-delay: -2.7s;"></span>
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <div class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-16">
+
+    <!-- Header -->
+    <header class="ocean-card rounded-2xl p-4 sm:p-6 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <button
+            id="brandLogoBtn"
+            type="button"
+            aria-label="plnk.catch logo — tap for bioluminescent spores"
+            class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-gradient-to-br from-teal-400/25 to-cyan-400/15 border border-teal-300/35 flex items-center justify-center shadow-inner active:scale-95 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-bio-teal"
+          >
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-bio-teal" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 34 C18 18, 46 18, 46 34 C40 31, 35 35, 32 32 C29 35, 24 31, 18 34 Z" fill="currentColor" fill-opacity="0.22"/>
+              <path d="M24 35 C22 44, 26 49, 23 55"/>
+              <path d="M32 34 C33 45, 30 50, 32 57"/>
+              <path d="M40 35 C42 44, 38 49, 41 55"/>
+              <circle cx="27" cy="26" r="1.8" fill="currentColor"/>
+              <circle cx="37" cy="26" r="1.8" fill="currentColor"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-bio-foam">plnk.catch</h1>
+            <p class="text-xs sm:text-sm text-bio-muted font-medium">Caught from the Current, Stitched by Hand</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ocean-deep/70 border border-teal-300/20">
+            <span class="text-star-amber text-lg leading-none">★</span>
+            <div class="leading-tight">
+              <div class="text-sm font-bold text-bio-foam">
+                <span id="headerAvgRating">0.0</span>
+                <span class="text-xs font-normal text-bio-muted">/ 5</span>
+              </div>
+              <div id="headerReviewCount" class="text-[11px] text-bio-muted">0 reviews</div>
+            </div>
+          </div>
+
+          <button
+            id="openModalBtn"
+            type="button"
+            class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-bio-teal hover:bg-teal-300 active:scale-[0.98] text-ocean-deep font-bold text-sm shadow-lg shadow-teal-500/20 transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Leave a Review</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Host-Only Toolbar (Hidden on Customer Interface) -->
+      <div id="hostToolbar" class="hidden mt-4 pt-4 border-t border-teal-300/15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border bg-amber-400/15 text-star-amber border-amber-300/35">
+            Host Studio
+          </span>
+          <span id="pendingCountPill" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-400/15 text-star-amber border border-amber-300/30">
+            0 Pending
+          </span>
+          <span id="syncStatusPill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-400/10 text-bio-teal border border-teal-300/25">
+            Local Cache
+          </span>
+        </div>
+
+        <div class="mobile-scroll-x flex items-center gap-2 pb-0.5">
+          <button
+            id="copyCustomerLinkBtn"
+            type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ocean-deep/80 hover:bg-ocean-elevated border border-teal-300/25 text-xs font-semibold text-bio-foam whitespace-nowrap transition-colors cursor-pointer"
+          >
+            Copy Customer Link
+          </button>
+          <button
+            id="openShareModalBtn"
+            type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ocean-deep/80 hover:bg-ocean-elevated border border-teal-300/25 text-xs font-semibold text-bio-teal whitespace-nowrap transition-colors cursor-pointer"
+          >
+            Share Links
+          </button>
+          <button
+            id="exitHostViewBtn"
+            type="button"
+            class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-ocean-elevated hover:border-bio-teal border border-teal-300/35 text-xs font-bold text-bio-foam whitespace-nowrap transition-colors cursor-pointer"
+          >
+            Exit to Customer View
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Host Studio Moderation Panel -->
+    <section id="hostStudioPanel" class="hidden ocean-card rounded-2xl p-4 sm:p-6 mb-5 border-teal-300/35">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-bio-foam flex items-center gap-2">
+            <span>Host Studio — Moderation Queue</span>
+          </h2>
+          <p class="text-xs text-bio-muted">Approve customer submissions, feature standout pieces, edit reviews, or back up JSON.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-xl bg-ocean-deep/75 border border-teal-300/20 text-xs text-bio-foam cursor-pointer">
+            <input id="autoApproveToggle" type="checkbox" class="accent-teal-400 w-4 h-4" />
+            <span>Auto-approve new</span>
+          </label>
+          <button
+            id="openPinSettingsBtn"
+            type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ocean-deep/75 hover:border-bio-teal border border-teal-300/25 text-xs font-semibold text-bio-foam cursor-pointer"
+          >
+            Change PIN
+          </button>
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-ocean-deep/75 hover:border-bio-teal border border-teal-300/25 text-xs font-semibold text-bio-teal cursor-pointer"
+          >
+            Export JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-status-filter="approved" class="host-status-tab min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer">Approved</button>
+        <button type="button" data-status-filter="pending" class="host-status-tab min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer">Pending</button>
+        <button type="button" data-status-filter="all" class="host-status-tab min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer">All</button>
+      </div>
+    </section>
+
+    <!-- Summary Stats Section -->
+    <section class="ocean-card rounded-2xl p-4 sm:p-6 mb-5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-6 space-y-2" id="starBreakdownContainer"></div>
+        <div class="md:col-span-6">
+          <h2 class="text-xs uppercase tracking-wider font-semibold text-bio-muted mb-3">
+            Top Customer Highlights
+          </h2>
+          <div id="topHighlightsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Sort Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div id="categoryFilterBar" class="mobile-scroll-x flex items-center gap-2 pb-1"></div>
+      <div class="shrink-0 flex items-center gap-2 self-end sm:self-auto">
+        <label for="sortSelect" class="text-xs font-medium text-bio-muted">Sort:</label>
+        <select
+          id="sortSelect"
+          class="min-h-[44px] px-3.5 py-2 rounded-xl bg-ocean-slate border border-teal-300/25 text-bio-foam text-sm focus:outline-none focus:ring-2 focus:ring-bio-teal cursor-pointer"
+        >
+          <option value="newest">Newest First</option>
+          <option value="highest">Highest Rated</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Reviews Grid -->
+    <main>
+      <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+
+      <div id="emptyState" class="hidden ocean-card rounded-2xl p-10 text-center">
+        <svg class="w-14 h-14 mx-auto text-teal-300/40 mb-3" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M16 32 C16 14, 48 14, 48 32 C41 29, 36 33, 32 30 C28 33, 23 29, 16 32 Z" fill="currentColor" fill-opacity="0.15"/>
+          <path d="M24 33 C22 44, 27 50, 23 58"/>
+          <path d="M32 32 C34 45, 30 52, 32 59"/>
+          <path d="M40 33 C42 44, 37 50, 41 58"/>
+        </svg>
+        <h3 class="text-base font-bold text-bio-foam mb-1">No reviews in this current yet</h3>
+        <p class="text-sm text-bio-muted mb-4">Be the first to share a photo and review for this category!</p>
+        <button
+          type="button"
+          id="emptyResetBtn"
+          class="min-h-[44px] px-4 py-2 rounded-xl bg-ocean-elevated border border-teal-300/30 text-bio-foam text-sm font-semibold hover:border-bio-teal transition-colors cursor-pointer"
+        >
+          Show All Reviews
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-xs text-bio-muted/80 space-y-1">
+      <p class="font-semibold text-bio-foam/85">plnk.catch</p>
+      <p>Caught from the Current, Stitched by Hand • Thank you for supporting handmade art!</p>
+    </footer>
+  </div>
+
+  <!-- Leave a Review Modal -->
+  <div
+    id="reviewModal"
+    class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="ocean-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90dvh] flex flex-col border-teal-300/30 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-teal-300/15 shrink-0">
+        <div>
+          <h2 id="modalTitle" class="text-lg font-bold text-bio-foam">Leave a Review</h2>
+          <p class="text-xs text-bio-muted">Share your custom piece from plnk.catch</p>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close review form"
+          class="w-11 h-11 rounded-xl bg-ocean-deep/70 border border-teal-300/20 text-bio-muted hover:text-bio-foam flex items-center justify-center cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="reviewForm" class="overflow-y-auto px-5 py-4 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-bio-foam mb-2">Your Rating <span class="text-rose-400">*</span></label>
+          <div id="starSelector" class="flex items-center gap-1.5" role="radiogroup" aria-label="Star rating"></div>
+          <p id="ratingLabelText" class="text-xs text-bio-teal mt-1 font-medium">5 / 5 — Loved it!</p>
+        </div>
+
+        <div>
+          <label for="customerName" class="block text-sm font-semibold text-bio-foam mb-1.5">Name or Handle <span class="text-rose-400">*</span></label>
+          <input
+            id="customerName"
+            type="text"
+            required
+            maxlength="40"
+            placeholder="e.g., Maya or @coral_creates"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-ocean-deep/80 border border-teal-300/25 text-bio-foam placeholder-bio-muted/60 text-base focus:outline-none focus:ring-2 focus:ring-bio-teal"
+          />
+        </div>
+
+        <div>
+          <label for="itemCategory" class="block text-sm font-semibold text-bio-foam mb-1.5">Item Category</label>
+          <select
+            id="itemCategory"
+            class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-ocean-deep/80 border border-teal-300/25 text-bio-foam text-base focus:outline-none focus:ring-2 focus:ring-bio-teal cursor-pointer"
+          >
+            <option value="Custom Doll">Custom Doll</option>
+            <option value="Keychain/Mini">Keychain/Mini</option>
+            <option value="Commission Art">Commission Art</option>
+            <option value="Merch">Merch</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-bio-foam mb-2">Quick Highlights <span class="text-xs font-normal text-bio-muted">(select any)</span></label>
+          <div id="highlightTagSelector" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label for="reviewText" class="block text-sm font-semibold text-bio-foam mb-1.5">Your Review <span class="text-rose-400">*</span></label>
+          <textarea
+            id="reviewText"
+            rows="3"
+            required
+            maxlength="600"
+            placeholder="Tell others how your custom creation turned out..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-ocean-deep/80 border border-teal-300/25 text-bio-foam placeholder-bio-muted/60 text-base focus:outline-none focus:ring-2 focus:ring-bio-teal resize-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="photoInput" class="block text-sm font-semibold text-bio-foam mb-1.5">Add a Photo <span class="text-xs font-normal text-bio-muted">(optional)</span></label>
+          <label
+            for="photoInput"
+            class="min-h-[48px] w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-teal-300/40 bg-ocean-deep/50 hover:bg-ocean-deep/80 text-sm text-bio-foam cursor-pointer transition-colors"
+          >
+            <svg class="w-5 h-5 text-bio-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span id="photoInputLabel">Choose a photo from your device</span>
+          </label>
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+
+          <div id="photoPreviewWrapper" class="hidden mt-3 relative inline-block">
+            <img id="photoPreviewImg" src="" alt="Uploaded review preview" class="h-28 w-auto rounded-xl object-cover border border-teal-300/30" />
+            <button
+              id="removePhotoBtn"
+              type="button"
+              aria-label="Remove photo"
+              class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer"
+            >✕</button>
+          </div>
+        </div>
+
+        <p id="formError" class="hidden text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></p>
+
+        <div class="pt-2 pb-1">
+          <button
+            type="submit"
+            class="w-full min-h-[48px] rounded-xl bg-bio-teal hover:bg-teal-300 active:scale-[0.99] text-ocean-deep font-bold text-base shadow-lg shadow-teal-500/20 transition-all cursor-pointer"
+          >
+            Post Review
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Share Links Modal (Host Only) -->
+  <div
+    id="shareModal"
+    class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shareModalTitle"
+  >
+    <div class="ocean-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 border-teal-300/35">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="shareModalTitle" class="text-lg font-bold text-bio-foam">Customer Share Link</h2>
+          <p class="text-xs text-bio-muted">Send this link to buyers so they can view approved reviews and submit new ones.</p>
+        </div>
+        <button
+          id="closeShareModalBtn"
+          type="button"
+          aria-label="Close share links modal"
+          class="w-10 h-10 rounded-xl bg-ocean-deep/70 border border-teal-300/20 text-bio-muted hover:text-bio-foam flex items-center justify-center cursor-pointer"
+        >✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-ocean-deep/80 border border-teal-300/20 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-bio-teal">Customer Link</span>
+          <button id="modalCopyCustomerBtn" type="button" class="text-xs font-bold text-bio-foam hover:text-bio-teal cursor-pointer">Copy</button>
+        </div>
+        <input id="customerLinkInput" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-ocean-slate border border-teal-300/20 text-xs text-bio-foam font-mono" />
+        <p class="text-[11px] text-bio-muted">Keep your Host Studio URL bookmarked privately on your own device.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host PIN Setup / Unlock / Change Modal -->
+  <div
+    id="pinModal"
+    class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pinModalTitle"
+  >
+    <div class="ocean-card w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 space-y-4 border-teal-300/35">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="pinModalTitle" class="text-lg font-bold text-bio-foam">Host Studio Access</h2>
+          <p id="pinModalSubtitle" class="text-xs text-bio-muted">Enter your Host PIN to continue.</p>
+        </div>
+        <button
+          id="closePinModalBtn"
+          type="button"
+          aria-label="Close PIN modal"
+          class="w-10 h-10 rounded-xl bg-ocean-deep/70 border border-teal-300/20 text-bio-muted hover:text-bio-foam flex items-center justify-center cursor-pointer"
+        >✕</button>
+      </div>
+
+      <form id="pinForm" class="space-y-3">
+        <div>
+          <label for="pinInput" class="block text-xs font-semibold text-bio-foam mb-1">Host PIN (4–8 digits)</label>
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            maxlength="8"
+            required
+            placeholder="••••"
+            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-ocean-deep/80 border border-teal-300/25 text-bio-foam text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-bio-teal"
+          />
+        </div>
+        <p id="pinError" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></p>
+        <button
+          id="pinSubmitBtn"
+          type="submit"
+          class="w-full min-h-[44px] rounded-xl bg-bio-teal hover:bg-teal-300 text-ocean-deep font-bold text-sm cursor-pointer"
+        >
+          Confirm PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PLNK_SYNC_CONFIG = {
+      enabled: false,
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      tableName: 'reviews',
+      pollIntervalMs: 15000
+    };
+
+    const STORAGE_KEY = 'plnk_catch_reviews_v1';
+    const HOST_PIN_KEY = 'plnk_catch_host_pin_v1';
+    const AUTO_APPROVE_KEY = 'plnk_catch_auto_approve_v1';
+    const CATEGORIES = ['All', 'Custom Doll', 'Keychain/Mini', 'Commission Art', 'Merch', 'Other'];
+    const HIGHLIGHT_TAGS = [
+      'Great Communication',
+      'Super Detailed',
+      'Cute Packaging',
+      'Soft & Cozy',
+      'Worth Every Penny',
+      'Fast Shipping',
+      'True to Reference',
+      'Adorable Craftsmanship',
+      'Gift-Ready',
+      'Would Order Again'
+    ];
+    const RATING_LABELS = {
+      1: '1 / 5 — Needs work',
+      2: '2 / 5 — Fair',
+      3: '3 / 5 — Good',
+      4: '4 / 5 — Really nice!',
+      5: '5 / 5 — Loved it!'
+    };
+    const CATEGORY_BADGE_STYLES = {
+      'Custom Doll': 'bg-teal-400/15 text-teal-200 border-teal-300/30',
+      'Keychain/Mini': 'bg-cyan-400/15 text-cyan-200 border-cyan-300/30',
+      'Commission Art': 'bg-indigo-400/15 text-indigo-200 border-indigo-300/30',
+      'Merch': 'bg-emerald-400/15 text-emerald-200 border-emerald-300/30',
+      'Other': 'bg-slate-400/15 text-slate-200 border-slate-300/30'
+    };
+
+    let reviews = loadReviews();
+    let activeCategory = 'All';
+    let sortMode = 'newest';
+    let selectedRating = 5;
+    let selectedTags = new Set();
+    let uploadedPhotoDataUrl = null;
+    let editingReviewId = null;
+
+    let currentMode = detectInitialMode();
+    let hostUnlocked = false;
+    let hostStatusFilter = 'all';
+    let pinModalPurpose = 'unlock';
+    let autoApproveEnabled = localStorage.getItem(AUTO_APPROVE_KEY) === 'true';
+    let syncTimerId = null;
+
+    const headerAvgRating = document.getElementById('headerAvgRating');
+    const headerReviewCount = document.getElementById('headerReviewCount');
+    const starBreakdownContainer = document.getElementById('starBreakdownContainer');
+    const topHighlightsContainer = document.getElementById('topHighlightsContainer');
+    const categoryFilterBar = document.getElementById('categoryFilterBar');
+    const sortSelect = document.getElementById('sortSelect');
+    const reviewsGrid = document.getElementById('reviewsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+    const hostToolbar = document.getElementById('hostToolbar');
+    const modeBadge = document.getElementById('modeBadge');
+    const pendingCountPill = document.getElementById('pendingCountPill');
+    const syncStatusPill = document.getElementById('syncStatusPill');
+    const copyCustomerLinkBtn = document.getElementById('copyCustomerLinkBtn');
+    const openShareModalBtn = document.getElementById('openShareModalBtn');
+    const exitHostViewBtn = document.getElementById('exitHostViewBtn');
+    const hostStudioPanel = document.getElementById('hostStudioPanel');
+    const autoApproveToggle = document.getElementById('autoApproveToggle');
+    const openPinSettingsBtn = document.getElementById('openPinSettingsBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModalBtn = document.getElementById('closeShareModalBtn');
+    const customerLinkInput = document.getElementById('customerLinkInput');
+    const modalCopyCustomerBtn = document.getElementById('modalCopyCustomerBtn');
+
+    const pinModal = document.getElementById('pinModal');
+    const pinModalTitle = document.getElementById('pinModalTitle');
+    const pinModalSubtitle = document.getElementById('pinModalSubtitle');
+    const closePinModalBtn = document.getElementById('closePinModalBtn');
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const pinSubmitBtn = document.getElementById('pinSubmitBtn');
+
+    const reviewModal = document.getElementById('reviewModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const reviewForm = document.getElementById('reviewForm');
+    const starSelector = document.getElementById('starSelector');
+    const ratingLabelText = document.getElementById('ratingLabelText');
+    const customerNameInput = document.getElementById('customerName');
+    const itemCategorySelect = document.getElementById('itemCategory');
+    const highlightTagSelector = document.getElementById('highlightTagSelector');
+    const reviewTextInput = document.getElementById('reviewText');
+    const photoInput = document.getElementById('photoInput');
+    const photoInputLabel = document.getElementById('photoInputLabel');
+    const photoPreviewWrapper = document.getElementById('photoPreviewWrapper');
+    const photoPreviewImg = document.getElementById('photoPreviewImg');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
+    const formError = document.getElementById('formError');
+    const toastContainer = document.getElementById('toastContainer');
+    const brandLogoBtn = document.getElementById('brandLogoBtn');
+
+    function detectInitialMode() {
+      const params = new URLSearchParams(window.location.search);
+      const queryMode = (params.get('mode') || '').toLowerCase();
+      const hashMode = window.location.hash.replace(/^#/, '').toLowerCase();
+      return (queryMode || hashMode) === 'host' ? 'host' : 'customer';
+    }
+
+    function buildCustomerShareUrl() {
+      const { origin, pathname, protocol } = window.location;
+      if (!origin || origin === 'null' || protocol === 'blob:') {
+        return 'index.html?mode=customer';
+      }
+      return `${origin}${pathname}?mode=customer`;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      try {
+        const temp = document.createElement('input');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (_) {}
+    }
+
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((r) => ({
+          ...r,
+          status: r.status || 'approved',
+          featured: Boolean(r.featured)
+        }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveReviews() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+      } catch (_) {
+        showToast('Could not save locally (storage may be full).');
+      }
+    }
+
+    function isBackendEnabled() {
+      return Boolean(PLNK_SYNC_CONFIG.enabled && PLNK_SYNC_CONFIG.supabaseUrl && PLNK_SYNC_CONFIG.supabaseAnonKey);
+    }
+
+    function backendHeaders() {
+      return {
+        apikey: PLNK_SYNC_CONFIG.supabaseAnonKey,
+        Authorization: `Bearer ${PLNK_SYNC_CONFIG.supabaseAnonKey}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      };
+    }
+
+    function normalizeRemoteRow(r) {
+      return {
+        id: String(r.id),
+        name: r.name || '',
+        category: r.category || 'Other',
+        rating: Number(r.rating || 5),
+        date: r.date || new Date().toISOString().split('T')[0],
+        status: r.status || 'pending',
+        featured: Boolean(r.featured),
+        text: r.text || '',
+        tags: Array.isArray(r.tags) ? r.tags : [],
+        photo: r.photo || null
+      };
+    }
+
+    async function fetchRemoteReviews() {
+      if (!isBackendEnabled()) return;
+      const base = PLNK_SYNC_CONFIG.supabaseUrl.replace(/\/$/, '');
+      const table = encodeURIComponent(PLNK_SYNC_CONFIG.tableName || 'reviews');
+      const filter = isHostStudioActive() ? '' : '&status=eq.approved';
+      const res = await fetch(`${base}/rest/v1/${table}?select=*${filter}&order=date.desc`, {
+        headers: backendHeaders()
+      });
+      if (!res.ok) throw new Error('Remote fetch failed');
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+
+      const remoteMapped = rows.map(normalizeRemoteRow);
+      if (isHostStudioActive()) {
+        reviews = remoteMapped;
+      } else {
+        const localPending = reviews.filter((r) => r.status === 'pending');
+        const remoteIds = new Set(remoteMapped.map((r) => r.id));
+        reviews = [...remoteMapped, ...localPending.filter((r) => !remoteIds.has(r.id))];
+      }
+      saveReviews();
+      syncModeUI();
+      renderStats();
+      renderReviews();
+    }
+
+    async function upsertRemoteReview(review) {
+      if (!isBackendEnabled()) return;
+      const base = PLNK_SYNC_CONFIG.supabaseUrl.replace(/\/$/, '');
+      const table = encodeURIComponent(PLNK_SYNC_CONFIG.tableName || 'reviews');
+      const res = await fetch(`${base}/rest/v1/${table}?on_conflict=id`, {
+        method: 'POST',
+        headers: { ...backendHeaders(), Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(review)
+      });
+      if (!res.ok) throw new Error('Remote save failed');
+    }
+
+    async function deleteRemoteReview(id) {
+      if (!isBackendEnabled()) return;
+      const base = PLNK_SYNC_CONFIG.supabaseUrl.replace(/\/$/, '');
+      const table = encodeURIComponent(PLNK_SYNC_CONFIG.tableName || 'reviews');
+      const res = await fetch(`${base}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: backendHeaders()
+      });
+      if (!res.ok) throw new Error('Remote delete failed');
+    }
+
+    function getHostPin() {
+      return localStorage.getItem(HOST_PIN_KEY);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayDate(isoDate) {
+      const parsed = new Date(`${isoDate}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) return isoDate;
+      return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderStarsHTML(rating, sizeClass = 'text-sm') {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${sizeClass} ${i <= rating ? 'text-star-amber' : 'text-teal-900'}">★</span>`;
+      }
+      return html;
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter px-4 py-2.5 rounded-xl bg-ocean-elevated border border-bio-teal/40 text-bio-foam text-sm font-medium shadow-xl';
+      toast.textContent = message;
+      toastContainer.innerHTML = '';
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 2800);
+    }
+
+    function isHostStudioActive() {
+      return currentMode === 'host' && hostUnlocked;
+    }
+
+    function syncModeUI() {
+      const hostActive = isHostStudioActive();
+      const pendingCount = reviews.filter((r) => r.status === 'pending').length;
+
+      hostToolbar.classList.toggle('hidden', !hostActive);
+      hostStudioPanel.classList.toggle('hidden', !hostActive);
+      modeBadge.textContent = 'Host Studio';
+      syncStatusPill.textContent = isBackendEnabled() ? 'Cloud Synced' : 'Local Cache';
+
+      if (pendingCount > 0 && hostActive) {
+        pendingCountPill.textContent = `${pendingCount} Pending`;
+        pendingCountPill.classList.remove('hidden');
+      } else {
+        pendingCountPill.classList.add('hidden');
+      }
+
+      autoApproveToggle.checked = autoApproveEnabled;
+
+      document.querySelectorAll('.host-status-tab').forEach((tab) => {
+        const active = tab.getAttribute('data-status-filter') === hostStatusFilter;
+        tab.className = `host-status-tab min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+          active
+            ? 'bg-bio-teal text-ocean-deep border-bio-teal'
+            : 'bg-ocean-deep/75 text-bio-foam/80 border-teal-300/20 hover:border-teal-300/45'
+        }`;
+      });
+    }
+
+    function setUrlModeParam(mode) {
+      try {
+        if (window.location.protocol !== 'blob:' && window.location.origin !== 'null') {
+          const url = new URL(window.location.href);
+          url.searchParams.set('mode', mode);
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch (_) {}
+    }
+
+    function openPinModal(purpose) {
+      pinModalPurpose = purpose;
+      pinInput.value = '';
+      pinError.classList.add('hidden');
+      if (purpose === 'setup') {
+        pinModalTitle.textContent = 'Set Up Host PIN';
+        pinModalSubtitle.textContent = 'Create a 4–8 digit PIN to protect your Host Studio in this browser.';
+        pinSubmitBtn.textContent = 'Save & Unlock';
+      } else if (purpose === 'change') {
+        pinModalTitle.textContent = 'Change Host PIN';
+        pinModalSubtitle.textContent = 'Enter a new 4–8 digit PIN for this browser.';
+        pinSubmitBtn.textContent = 'Update PIN';
+      } else {
+        pinModalTitle.textContent = 'Unlock Host Studio';
+        pinModalSubtitle.textContent = 'Enter your local Host PIN.';
+        pinSubmitBtn.textContent = 'Unlock';
+      }
+      pinModal.classList.remove('hidden');
+      pinInput.focus();
+    }
+
+    function closePinModal() {
+      pinModal.classList.add('hidden');
+    }
+
+    function renderCategoryFilters() {
+      categoryFilterBar.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = cat === activeCategory;
+        const base = 'min-h-[44px] px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer border';
+        const style = isActive
+          ? 'bg-bio-teal text-ocean-deep border-bio-teal shadow-md shadow-teal-500/20'
+          : 'bg-ocean-slate text-bio-foam/85 border-teal-300/20 hover:border-teal-300/50';
+        return `<button type="button" data-category="${escapeHTML(cat)}" class="${base} ${style}">${escapeHTML(cat)}</button>`;
+      }).join('');
+
+      categoryFilterBar.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          renderCategoryFilters();
+          renderReviews();
+        });
+      });
+    }
+
+    function renderStats() {
+      const approvedReviews = reviews.filter((r) => r.status === 'approved');
+      const total = approvedReviews.length;
+      const sum = approvedReviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      const avg = total > 0 ? (sum / total).toFixed(1) : '0.0';
+
+      headerAvgRating.textContent = avg;
+      headerReviewCount.textContent = `${total} ${total === 1 ? 'review' : 'reviews'}`;
+
+      let barsHTML = '';
+      for (let star = 5; star >= 1; star--) {
+        const count = approvedReviews.filter((r) => Number(r.rating) === star).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        barsHTML += `
+          <div class="flex items-center gap-3 text-xs">
+            <span class="w-8 font-semibold text-bio-foam flex items-center gap-1">${star}<span class="text-star-amber">★</span></span>
+            <div class="flex-1 h-2.5 rounded-full bg-ocean-deep/90 border border-teal-300/15 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-teal-400 to-bio-teal transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <span class="w-8 text-right text-bio-muted">${count}</span>
+          </div>
+        `;
+      }
+      starBreakdownContainer.innerHTML = barsHTML;
+
+      const tagCounts = {};
+      approvedReviews.forEach((r) => {
+        (r.tags || []).forEach((tag) => {
+          tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+        });
+      });
+      const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+      topHighlightsContainer.innerHTML = sortedTags.length === 0
+        ? '<span class="text-xs text-bio-muted">Highlights will appear as reviews are approved.</span>'
+        : sortedTags.map(([tag, count]) => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-teal-400/10 text-teal-100 border border-teal-300/25">
+              <span>${escapeHTML(tag)}</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-ocean-deep/80 text-bio-teal text-[10px] font-bold">${count}</span>
+            </span>
+          `).join('');
+    }
+
+    function renderReviews() {
+      const hostActive = isHostStudioActive();
+      const pool = hostActive
+        ? reviews.filter((r) => hostStatusFilter === 'all' ? true : r.status === hostStatusFilter)
+        : reviews.filter((r) => r.status === 'approved');
+
+      const filtered = activeCategory === 'All' ? [...pool] : pool.filter((r) => r.category === activeCategory);
+
+      filtered.sort((a, b) => {
+        const featDiff = Number(b.featured) - Number(a.featured);
+        if (featDiff !== 0) return featDiff;
+        if (sortMode === 'highest' && b.rating !== a.rating) return b.rating - a.rating;
+        return String(b.date).localeCompare(String(a.date));
+      });
+
+      if (filtered.length === 0) {
+        reviewsGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      reviewsGrid.innerHTML = filtered.map((r) => {
+        const badgeStyle = CATEGORY_BADGE_STYLES[r.category] || CATEGORY_BADGE_STYLES.Other;
+        const photoHTML = r.photo
+          ? `<div class="mt-3 rounded-xl overflow-hidden border border-teal-300/20 bg-ocean-deep/60">
+               <img src="${r.photo}" alt="${escapeHTML(r.category)} review by ${escapeHTML(r.name)}" class="w-full h-48 sm:h-52 object-cover" loading="lazy" />
+             </div>`
+          : '';
+        const tagsHTML = (r.tags && r.tags.length > 0)
+          ? `<div class="mt-3 flex flex-wrap gap-1.5">
+               ${r.tags.map((t) => `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-ocean-deep/75 text-bio-teal border border-teal-300/20">${escapeHTML(t)}</span>`).join('')}
+             </div>`
+          : '';
+
+        const statusBadge = hostActive && r.status === 'pending'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-star-amber border border-amber-300/30">Pending Moderation</span>'
+          : '';
+        const featuredBadge = r.featured
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/15 text-bio-cyan border border-cyan-300/30">Featured</span>'
+          : '';
+
+        const hostControls = hostActive
+          ? `<div class="mt-4 pt-3 border-t border-teal-300/15 flex flex-wrap items-center gap-2">
+               ${r.status !== 'approved' ? `<button type="button" data-action="approve" data-id="${r.id}" class="min-h-[34px] px-3 py-1 rounded-lg bg-bio-teal text-ocean-deep text-xs font-bold cursor-pointer">Approve</button>` : ''}
+               <button type="button" data-action="feature" data-id="${r.id}" class="min-h-[34px] px-3 py-1 rounded-lg bg-ocean-deep/80 border border-teal-300/25 text-xs font-semibold text-bio-foam cursor-pointer">${r.featured ? 'Unfeature' : 'Feature'}</button>
+               <button type="button" data-action="edit" data-id="${r.id}" class="min-h-[34px] px-3 py-1 rounded-lg bg-ocean-deep/80 border border-teal-300/25 text-xs font-semibold text-bio-foam cursor-pointer">Edit</button>
+               <button type="button" data-action="delete" data-id="${r.id}" class="min-h-[34px] px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-200 cursor-pointer">Delete</button>
+             </div>`
+          : '';
+
+        return `
+          <article class="ocean-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-transform hover:-translate-y-0.5 ${r.featured ? 'ring-1 ring-cyan-300/30' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="text-sm sm:text-base font-bold text-bio-foam">${escapeHTML(r.name)}</h3>
+                    ${featuredBadge}
+                    ${statusBadge}
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <div class="flex items-center leading-none" aria-label="${r.rating} out of 5 stars">${renderStarsHTML(r.rating)}</div>
+                    <span class="text-[11px] text-bio-muted">${escapeHTML(formatDisplayDate(r.date))}</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeStyle}">
+                  ${escapeHTML(r.category)}
+                </span>
+              </div>
+              <p class="mt-3 text-sm text-bio-foam/90 leading-relaxed">${escapeHTML(r.text)}</p>
+              ${photoHTML}
+            </div>
+            <div>
+              ${tagsHTML}
+              ${hostControls}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (hostActive) {
+        reviewsGrid.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => handleModerationAction(btn.getAttribute('data-action'), btn.getAttribute('data-id')));
+        });
+      }
+    }
+
+    async function handleModerationAction(action, id) {
+      const idx = reviews.findIndex((r) => r.id === id);
+      if (idx === -1) return;
+
+      if (action === 'approve') {
+        reviews[idx].status = 'approved';
+        saveReviews();
+        try { await upsertRemoteReview(reviews[idx]); } catch (_) {}
+        showToast('Review approved and published.');
+      } else if (action === 'feature') {
+        reviews[idx].featured = !reviews[idx].featured;
+        saveReviews();
+        try { await upsertRemoteReview(reviews[idx]); } catch (_) {}
+        showToast(reviews[idx].featured ? 'Marked as featured.' : 'Removed from featured.');
+      } else if (action === 'delete') {
+        const removed = reviews[idx];
+        reviews.splice(idx, 1);
+        saveReviews();
+        try { await deleteRemoteReview(removed.id); } catch (_) {}
+        showToast('Review removed.');
+      } else if (action === 'edit') {
+        const target = reviews[idx];
+        editingReviewId = target.id;
+        modalTitle.textContent = 'Edit Review (Host)';
+        selectedRating = Number(target.rating) || 5;
+        selectedTags = new Set(target.tags || []);
+        customerNameInput.value = target.name;
+        itemCategorySelect.value = target.category;
+        reviewTextInput.value = target.text;
+        uploadedPhotoDataUrl = target.photo || null;
+        if (uploadedPhotoDataUrl) {
+          photoPreviewImg.src = uploadedPhotoDataUrl;
+          photoPreviewWrapper.classList.remove('hidden');
+          photoInputLabel.textContent = 'Photo attached — tap to replace';
+        } else {
+          photoPreviewWrapper.classList.add('hidden');
+          photoInputLabel.textContent = 'Choose a photo from your device';
+        }
+        renderStarSelector();
+        renderHighlightTagSelector();
+        openModal();
+        return;
+      }
+
+      syncModeUI();
+      renderStats();
+      renderReviews();
+    }
+
+    function renderStarSelector() {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const active = i <= selectedRating;
+        html += `
+          <button
+            type="button"
+            data-star="${i}"
+            aria-label="Rate ${i} out of 5"
+            class="w-11 h-11 rounded-xl bg-ocean-deep/80 border ${active ? 'border-star-amber/60 text-star-amber' : 'border-teal-300/20 text-teal-900'} text-2xl flex items-center justify-center transition-all cursor-pointer active:scale-90"
+          >★</button>
+        `;
+      }
+      starSelector.innerHTML = html;
+      ratingLabelText.textContent = RATING_LABELS[selectedRating] || '';
+      starSelector.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRating = Number(btn.getAttribute('data-star'));
+          renderStarSelector();
+        });
+      });
+    }
+
+    function renderHighlightTagSelector() {
+      highlightTagSelector.innerHTML = HIGHLIGHT_TAGS.map((tag) => {
+        const isSelected = selectedTags.has(tag);
+        const classes = isSelected
+          ? 'bg-bio-teal text-ocean-deep border-bio-teal font-semibold'
+          : 'bg-ocean-deep/75 text-bio-foam/85 border-teal-300/25 hover:border-teal-300/50';
+        return `<button type="button" data-tag="${escapeHTML(tag)}" class="min-h-[38px] px-3 py-1.5 rounded-full text-xs border transition-all cursor-pointer ${classes}">${escapeHTML(tag)}</button>`;
+      }).join('');
+
+      highlightTagSelector.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-tag');
+          if (selectedTags.has(tag)) selectedTags.delete(tag);
+          else selectedTags.add(tag);
+          renderHighlightTagSelector();
+        });
+      });
+    }
+
+    function openModal() {
+      formError.classList.add('hidden');
+      reviewModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      reviewModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function resetForm() {
+      editingReviewId = null;
+      modalTitle.textContent = 'Leave a Review';
+      reviewForm.reset();
+      selectedRating = 5;
+      selectedTags.clear();
+      uploadedPhotoDataUrl = null;
+      photoPreviewImg.src = '';
+      photoPreviewWrapper.classList.add('hidden');
+      photoInputLabel.textContent = 'Choose a photo from your device';
+      formError.classList.add('hidden');
+      renderStarSelector();
+      renderHighlightTagSelector();
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const maxDim = 900;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function copyCustomerLink() {
+      copyText(buildCustomerShareUrl());
+      showToast('Customer Link copied!');
+    }
+
+    function startSyncPolling() {
+      if (syncTimerId) clearInterval(syncTimerId);
+      if (!isBackendEnabled()) return;
+      fetchRemoteReviews().catch(() => {});
+      syncTimerId = setInterval(() => {
+        fetchRemoteReviews().catch(() => {});
+      }, Number(PLNK_SYNC_CONFIG.pollIntervalMs || 15000));
+    }
+
+    copyCustomerLinkBtn.addEventListener('click', copyCustomerLink);
+    modalCopyCustomerBtn.addEventListener('click', copyCustomerLink);
+    openShareModalBtn.addEventListener('click', () => {
+      customerLinkInput.value = buildCustomerShareUrl();
+      shareModal.classList.remove('hidden');
+    });
+    closeShareModalBtn.addEventListener('click', () => shareModal.classList.add('hidden'));
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) shareModal.classList.add('hidden');
+    });
+
+    exitHostViewBtn.addEventListener('click', () => {
+      currentMode = 'customer';
+      hostUnlocked = false;
+      hostStatusFilter = 'all';
+      setUrlModeParam('customer');
+      syncModeUI();
+      startSyncPolling();
+      renderStats();
+      renderReviews();
+      showToast('Switched to Customer View.');
+    });
+
+    openPinSettingsBtn.addEventListener('click', () => openPinModal('change'));
+    closePinModalBtn.addEventListener('click', closePinModal);
+    pinModal.addEventListener('click', (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    pinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = pinInput.value.trim();
+      if (pinModalPurpose === 'setup' || pinModalPurpose === 'change') {
+        if (!/^\d{4,8}$/.test(entered)) {
+          pinError.textContent = 'PIN must be 4 to 8 digits.';
+          pinError.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(HOST_PIN_KEY, entered);
+        const wasSetup = pinModalPurpose === 'setup';
+        if (wasSetup) hostUnlocked = true;
+        closePinModal();
+        syncModeUI();
+        startSyncPolling();
+        renderStats();
+        renderReviews();
+        showToast(wasSetup ? 'Host PIN created & Host Studio unlocked.' : 'Host PIN updated for this browser.');
+      } else if (entered === getHostPin()) {
+        hostUnlocked = true;
+        closePinModal();
+        syncModeUI();
+        startSyncPolling();
+        renderStats();
+        renderReviews();
+        showToast('Host Studio unlocked.');
+      } else {
+        pinError.textContent = 'Incorrect PIN.';
+        pinError.classList.remove('hidden');
+      }
+    });
+
+    autoApproveToggle.addEventListener('change', (e) => {
+      autoApproveEnabled = e.target.checked;
+      localStorage.setItem(AUTO_APPROVE_KEY, String(autoApproveEnabled));
+      showToast(autoApproveEnabled ? 'Auto-approve enabled for new reviews.' : 'New reviews require Host approval.');
+    });
+
+    exportJsonBtn.addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify(reviews, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `plnk-catch-reviews-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported reviews JSON backup.');
+      } catch (_) {
+        showToast('Could not export JSON.');
+      }
+    });
+
+    document.querySelectorAll('.host-status-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        hostStatusFilter = tab.getAttribute('data-status-filter');
+        syncModeUI();
+        renderReviews();
+      });
+    });
+
+    openModalBtn.addEventListener('click', () => {
+      resetForm();
+      openModal();
+    });
+    closeModalBtn.addEventListener('click', closeModal);
+    reviewModal.addEventListener('click', (e) => {
+      if (e.target === reviewModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closePinModal();
+        shareModal.classList.add('hidden');
+      }
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      sortMode = e.target.value;
+      renderReviews();
+    });
+
+    emptyResetBtn.addEventListener('click', () => {
+      activeCategory = 'All';
+      hostStatusFilter = 'all';
+      renderCategoryFilters();
+      syncModeUI();
+      renderReviews();
+    });
+
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        photoInputLabel.textContent = 'Compressing photo...';
+        uploadedPhotoDataUrl = await compressImage(file);
+        photoPreviewImg.src = uploadedPhotoDataUrl;
+        photoPreviewWrapper.classList.remove('hidden');
+        photoInputLabel.textContent = 'Photo added — tap to change';
+      } catch (_) {
+        uploadedPhotoDataUrl = null;
+        photoInputLabel.textContent = 'Choose a photo from your device';
+        formError.textContent = 'Could not process that image. Please try another photo.';
+        formError.classList.remove('hidden');
+      }
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      uploadedPhotoDataUrl = null;
+      photoInput.value = '';
+      photoPreviewImg.src = '';
+      photoPreviewWrapper.classList.add('hidden');
+      photoInputLabel.textContent = 'Choose a photo from your device';
+    });
+
+    reviewForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = customerNameInput.value.trim();
+      const text = reviewTextInput.value.trim();
+
+      if (!name || !text) {
+        formError.textContent = 'Please enter both your name/handle and a short review.';
+        formError.classList.remove('hidden');
+        return;
+      }
+
+      if (editingReviewId) {
+        const idx = reviews.findIndex((r) => r.id === editingReviewId);
+        if (idx !== -1) {
+          reviews[idx] = {
+            ...reviews[idx],
+            name,
+            category: itemCategorySelect.value,
+            rating: selectedRating,
+            text,
+            tags: Array.from(selectedTags),
+            photo: uploadedPhotoDataUrl
+          };
+          saveReviews();
+          try { await upsertRemoteReview(reviews[idx]); } catch (_) {}
+          resetForm();
+          closeModal();
+          syncModeUI();
+          renderStats();
+          renderReviews();
+          showToast('Review updated.');
+          return;
+        }
+      }
+
+      const isoDate = new Date().toISOString().split('T')[0];
+      const initialStatus = (isHostStudioActive() || autoApproveEnabled) ? 'approved' : 'pending';
+      const newReview = {
+        id: `rev-${Date.now()}`,
+        name,
+        category: itemCategorySelect.value,
+        rating: selectedRating,
+        date: isoDate,
+        status: initialStatus,
+        featured: false,
+        text,
+        tags: Array.from(selectedTags),
+        photo: uploadedPhotoDataUrl
+      };
+
+      reviews.unshift(newReview);
+      saveReviews();
+      try { await upsertRemoteReview(newReview); } catch (_) {}
+      activeCategory = 'All';
+      renderCategoryFilters();
+      resetForm();
+      closeModal();
+      syncModeUI();
+      renderStats();
+      renderReviews();
+      showToast(initialStatus === 'approved' ? 'Review published!' : 'Submitted for Host approval! Thank you.');
+    });
+
+    brandLogoBtn.addEventListener('click', () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rect = brandLogoBtn.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+      for (let i = 0; i < 6; i++) {
+        const spore = document.createElement('span');
+        spore.className = 'spore-particle';
+        const size = 4 + Math.random() * 5;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+        const dist = 30 + Math.random() * 38;
+        spore.style.width = `${size}px`;
+        spore.style.height = `${size}px`;
+        spore.style.left = `${originX}px`;
+        spore.style.top = `${originY}px`;
+        spore.style.background = i % 2 === 0 ? 'rgba(45, 212, 191, 0.9)' : 'rgba(103, 232, 249, 0.85)';
+        spore.style.boxShadow = '0 0 10px rgba(45, 212, 191, 0.7)';
+        spore.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        spore.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(spore);
+        spore.addEventListener('animationend', () => spore.remove());
+      }
+    });
+
+    renderCategoryFilters();
+    syncModeUI();
+    renderStats();
+    renderReviews();
+    renderStarSelector();
+    renderHighlightTagSelector();
+
+    if (currentMode === 'host' && !hostUnlocked) {
+      openPinModal(getHostPin() ? 'unlock' : 'setup');
+    } else {
+      startSyncPolling();
+    }
+  </script>
+</body>
+</html>
