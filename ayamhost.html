@@ -692,7 +692,7 @@
       const params = new URLSearchParams(window.location.search);
       const queryMode = (params.get('mode') || '').toLowerCase();
       const hashMode = window.location.hash.replace(/^#/, '').toLowerCase();
-      return (queryMode || hashMode) === 'host' ? 'host' : 'customer';
+        return (queryMode || hashMode) === 'customer' ? 'customer' : 'host';
     }
 
     function buildCustomerShareUrl() {
